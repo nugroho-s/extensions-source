@@ -2,11 +2,12 @@ package eu.kanade.tachiyomi.extension.ja.rawkuma
 
 import eu.kanade.tachiyomi.source.model.Filter
 
-class SortFilter : Filter.Sort(
-    "Sort",
-    sortValues.map { it.first }.toTypedArray(),
-    Selection(0, false),
-) {
+class SortFilter :
+    Filter.Sort(
+        "Sort",
+        sortValues.map { it.first }.toTypedArray(),
+        Selection(0, false),
+    ) {
     val value get() = sortValues[state?.index ?: 0].second
     val isAscending get() = state?.ascending == true
 
@@ -21,32 +22,34 @@ class SortFilter : Filter.Sort(
     }
 }
 
-class GenreFilter(genres: List<GenreDto>) : SelectFilter(
-    "Genre",
-    listOf("Any" to "") + genres.map { it.name to it.slug },
-)
+class GenreFilter(genres: List<GenreDto>) :
+    SelectFilter(
+        "Genre",
+        listOf("Any" to "") + genres.map { it.name to it.slug },
+    )
 
-class StatusFilter : SelectFilter(
-    "Status",
-    listOf(
-        "Any" to "",
-        "Ongoing" to "ongoing",
-        "Completed" to "completed",
-        "On hiatus" to "hiatus",
-    ),
-)
+class StatusFilter :
+    SelectFilter(
+        "Status",
+        listOf(
+            "Any" to "",
+            "Ongoing" to "ongoing",
+            "Completed" to "completed",
+            "On hiatus" to "hiatus",
+        ),
+    )
 
-class TypeFilter : SelectFilter(
-    "Type",
-    listOf(
-        "Any" to "",
-        "Manga" to "manga",
-        "Manhwa" to "manhwa",
-        "Manhua" to "manhua",
-    ),
-)
+class TypeFilter :
+    SelectFilter(
+        "Type",
+        listOf(
+            "Any" to "",
+            "Manga" to "manga",
+            "Manhwa" to "manhwa",
+            "Manhua" to "manhua",
+        ),
+    )
 
-class SelectFilter(displayName: String, private val values: List<Pair<String, String>>) :
-    Filter.Select<String>(displayName, values.map { it.first }.toTypedArray()) {
-    val selected get() = values[state].second.takeIf { it.isNotEmpty() }
+open class SelectFilter(displayName: String, private val options: List<Pair<String, String>>) : Filter.Select<String>(displayName, options.map { it.first }.toTypedArray()) {
+    val selected get() = options[state].second.takeIf { it.isNotEmpty() }
 }

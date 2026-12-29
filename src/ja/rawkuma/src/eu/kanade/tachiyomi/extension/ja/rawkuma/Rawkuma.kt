@@ -1,14 +1,14 @@
 package eu.kanade.tachiyomi.extension.ja.rawkuma
 
 import eu.kanade.tachiyomi.source.model.FilterList
-import eu.kanade.tachiyomi.source.model.MangasPage
-import eu.kanade.tachiyomi.source.model.Page
-import eu.kanade.tachiyomi.source.model.SChapter
-import eu.kanade.tachiyomi.source.model.SManga
 import keiyoushi.annotation.Source
 import keiyoushi.network.Fetch
 import keiyoushi.network.get
 import keiyoushi.source.KeiSource
+import keiyoushi.source.model.MangasPage
+import keiyoushi.source.model.Page
+import keiyoushi.source.model.SChapter
+import keiyoushi.source.model.SManga
 import keiyoushi.source.model.SMangaUpdate
 import keiyoushi.utils.firstInstance
 import keiyoushi.utils.firstInstanceOrNull
@@ -23,21 +23,17 @@ abstract class Rawkuma : KeiSource() {
     override val supportsFilterFetching = true
 
     // Popular + Latest
-    override suspend fun getPopularMangaList(page: Int) =
-        getSeriesList(page, seriesListUrl(page) { addQueryParameter("sort", "views") })
+    override suspend fun getPopularMangaList(page: Int) = getSeriesList(page, seriesListUrl(page) { addQueryParameter("sort", "views") })
 
-    override suspend fun getLatestMangaList(page: Int) =
-        getSeriesList(page, seriesListUrl(page) { addQueryParameter("sort", "updated") })
+    override suspend fun getLatestMangaList(page: Int) = getSeriesList(page, seriesListUrl(page) { addQueryParameter("sort", "updated") })
 
-    private suspend fun getSeriesList(page: Int, url: HttpUrl): MangasPage =
-        client.get(url, Fetch.XHR).parseAs<SeriesListDto>().toMangasPage(page)
+    private suspend fun getSeriesList(page: Int, url: HttpUrl): MangasPage = client.get(url, Fetch.XHR).parseAs<SeriesListDto>().toMangasPage(page)
 
-    private fun seriesListUrl(page: Int, block: HttpUrl.Builder.() -> Unit): HttpUrl =
-        "$baseUrl$API_URL/series".toHttpUrl().newBuilder()
-            .addQueryParameter("page", page.toString())
-            .addQueryParameter("limit", PAGE_SIZE.toString())
-            .apply(block)
-            .build()
+    private fun seriesListUrl(page: Int, block: HttpUrl.Builder.() -> Unit): HttpUrl = "$baseUrl$API_URL/series".toHttpUrl().newBuilder()
+        .addQueryParameter("page", page.toString())
+        .addQueryParameter("limit", PAGE_SIZE.toString())
+        .apply(block)
+        .build()
 
     // Search
     override suspend fun getMangaByUrl(url: HttpUrl): SManga? {
@@ -45,7 +41,7 @@ abstract class Rawkuma : KeiSource() {
         if (url.pathSegments.getOrNull(0) != "series") return null
         val slug = url.pathSegments.getOrNull(1)?.takeIf { it.isNotBlank() } ?: return null
 
-        return getMangaDetails(slug)
+        return getMangaDetails(slug).apply { initialized = true }
     }
 
     override suspend fun getSearchMangaList(page: Int, query: String, filters: FilterList): MangasPage {
@@ -80,19 +76,15 @@ abstract class Rawkuma : KeiSource() {
         )
     }
 
-    private suspend fun getMangaDetails(slug: String): SManga =
-        client.get("$baseUrl$API_URL/series/$slug", Fetch.XHR).parseAs<SeriesDetailsDto>().toSManga()
+    private suspend fun getMangaDetails(slug: String): SManga = client.get("$baseUrl$API_URL/series/$slug", Fetch.XHR).parseAs<SeriesDetailsDto>().toSManga()
 
-    private suspend fun getChapterList(slug: String): List<SChapter> =
-        client.get("$baseUrl$API_URL/series/$slug/chapters", Fetch.XHR).parseAs<ChapterListDto>().toSChapterList(slug)
+    private suspend fun getChapterList(slug: String): List<SChapter> = client.get("$baseUrl$API_URL/series/$slug/chapters", Fetch.XHR).parseAs<ChapterListDto>().toSChapterList(slug)
 
     // Pages
-    override suspend fun getPageList(chapter: SChapter): List<Page> =
-        client.get("$baseUrl$API_URL/${chapter.url}", Fetch.XHR).parseAs<ChapterDetailsDto>().toPageList()
+    override suspend fun getPageList(chapter: SChapter): List<Page> = client.get("$baseUrl$API_URL/${chapter.url}", Fetch.XHR).parseAs<ChapterDetailsDto>().toPageList()
 
     // Filters
-    override suspend fun fetchFilterData(): JsonElement =
-        client.get("$baseUrl$API_URL/genres", Fetch.XHR).parseAs<List<GenreDto>>().toJsonElement()
+    override suspend fun fetchFilterData(): JsonElement = client.get("$baseUrl$API_URL/genres", Fetch.XHR).parseAs<List<GenreDto>>().toJsonElement()
 
     override fun getFilterList(data: JsonElement?): FilterList {
         val filters = mutableListOf(SortFilter(), StatusFilter(), TypeFilter())
