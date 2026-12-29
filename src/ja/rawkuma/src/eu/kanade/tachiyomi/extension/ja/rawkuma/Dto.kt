@@ -9,6 +9,11 @@ import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
 @Serializable
+class Response<T>(
+    val data: T,
+)
+
+@Serializable
 class PaginationDto(
     val totalPages: Int,
 )

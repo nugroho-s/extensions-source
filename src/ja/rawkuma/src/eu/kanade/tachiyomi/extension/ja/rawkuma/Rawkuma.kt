@@ -76,15 +76,15 @@ abstract class Rawkuma : KeiSource() {
         )
     }
 
-    private suspend fun getMangaDetails(slug: String): SManga = client.get("$baseUrl$API_URL/series/$slug", Fetch.XHR).parseAs<SeriesDetailsDto>().toSManga()
+    private suspend fun getMangaDetails(slug: String): SManga = client.get("$baseUrl$API_URL/series/$slug", Fetch.XHR).parseAs<Response<SeriesDetailsDto>>().data.toSManga()
 
-    private suspend fun getChapterList(slug: String): List<SChapter> = client.get("$baseUrl$API_URL/series/$slug/chapters", Fetch.XHR).parseAs<ChapterListDto>().toSChapterList(slug)
+    private suspend fun getChapterList(slug: String): List<SChapter> = client.get("$baseUrl$API_URL/series/$slug/chapters", Fetch.XHR).parseAs<Response<ChapterListDto>>().data.toSChapterList(slug)
 
     // Pages
-    override suspend fun getPageList(chapter: SChapter): List<Page> = client.get("$baseUrl$API_URL/${chapter.url}", Fetch.XHR).parseAs<ChapterDetailsDto>().toPageList()
+    override suspend fun getPageList(chapter: SChapter): List<Page> = client.get("$baseUrl$API_URL/${chapter.url}", Fetch.XHR).parseAs<Response<ChapterDetailsDto>>().data.toPageList()
 
     // Filters
-    override suspend fun fetchFilterData(): JsonElement = client.get("$baseUrl$API_URL/genres", Fetch.XHR).parseAs<List<GenreDto>>().toJsonElement()
+    override suspend fun fetchFilterData(): JsonElement = client.get("$baseUrl$API_URL/genres", Fetch.XHR).parseAs<Response<List<GenreDto>>>().data.toJsonElement()
 
     override fun getFilterList(data: JsonElement?): FilterList {
         val filters = mutableListOf(SortFilter(), StatusFilter(), TypeFilter())
